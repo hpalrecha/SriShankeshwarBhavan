@@ -1,3 +1,4 @@
+import { nightPauseEnabled } from "./night-pause";
 import { storage } from "./storage";
 import { sendBookingConfirmationEmail } from "./email";
 import { whatsappService } from "./whatsapp";
@@ -230,7 +231,8 @@ export async function autoResolveStuckPaymentTransactions(
   // order succeeds, and then the tab closes / success webhook is lost. Recent
   // failed rows are therefore re-checked too - bounded to 24h so this stays
   // cheap.
-  const failedWindowStart = Date.now() - 24 * 60 * 60 * 1000;
+  // With the night pause on, checks can be up to 10 hours apart, so look further back.
+  const failedWindowStart = Date.now() - (nightPauseEnabled() ? 36 : 24) * 60 * 60 * 1000;
   const stuck = allTransactions.filter(
     (t) =>
       t.gatewayId === gateway.id &&

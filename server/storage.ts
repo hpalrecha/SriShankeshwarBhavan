@@ -1,3 +1,4 @@
+import { markPaymentActivity } from "./night-pause";
 import {
   roomCategories,
   users,
@@ -918,6 +919,7 @@ export class DatabaseStorage implements IStorage {
 
   async createPaymentTransaction(transaction: InsertPaymentTransaction): Promise<PaymentTransaction> {
     const [newTransaction] = await db.insert(paymentTransactions).values(transaction).returning();
+    markPaymentActivity();
     return newTransaction;
   }
 

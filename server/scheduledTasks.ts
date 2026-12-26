@@ -3,6 +3,7 @@ import { storage } from "./storage";
 import { sendPreCheckinReminderEmail, sendCheckinDayWelcomeEmail, sendPostCheckoutFeedbackEmail } from "./email";
 import { whatsappService } from "./whatsapp";
 import { findUnmatchedRazorpayPayments, autoResolveStuckPaymentTransactions } from "./payment-reconciliation";
+import { paymentCheckDue } from "./night-pause";
 
 // Send pre-checkin reminders at 10:00 AM daily for tomorrow's check-ins
 export function startPreCheckinReminderTask() {
@@ -361,6 +362,7 @@ export function startPaymentReconciliationTask() {
 // caught and the booking healed within a few minutes, not days.
 export function startPaymentAutoResolveTask() {
   cron.schedule("*/2 * * * *", async () => {
+    if (!paymentCheckDue()) return; // quiet night: leave the database asleep
     try {
       const result = await autoResolveStuckPaymentTransactions(2);
       if (result.resolved.length > 0) {
